@@ -293,8 +293,8 @@ details li+li { margin-top:6px }
 .atlas-card { min-width:0; }
 .card-pair { display:block; width:100%; text-align:left; }
 .card-pair .diptych { gap:8px; }
-.card-pair .plate-image img { transition:transform .35s ease; }
-.card-pair:hover .plate-image:not(.original) img { transform:scale(1.025); }
+.pack-link { width:100%; height:100%; display:block; }
+.trio-link { grid-column:1/-1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; }
 .atlas-grid .product-meta { padding-block:14px 0; }
 .flavour-sheet { padding:clamp(28px,4vw,60px); }
 .flavour-sheet h2 { margin:10px 0 clamp(20px,2.4vw,38px); padding-right:15px; font:400 clamp(38px,4.5vw,68px)/1.08 var(--serif); letter-spacing:-.065em; }
@@ -335,3 +335,32 @@ details li+li { margin-top:6px }
 }
 .primary { display:inline-flex; min-height:44px; align-items:center; justify-content:center; padding:12px 21px; border-radius:3px; background:var(--accent); color:var(--on-accent); font-size:.93rem; font-weight:590; line-height:1.3; }
 .primary:hover { filter:brightness(1.13); }
+
+/* Annotations sit on the ingredient print, like the key to a botanical plate. */
+.study { display:block; position:relative; isolation:isolate; overflow:hidden; width:100%; aspect-ratio:4/5; cursor:pointer; }
+.study:focus-visible,.pack-link:focus-visible,.trio-link:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
+.flavour-sheet .plate-image .study img { aspect-ratio:4/5; }
+.flavour-sheet .diptych:has(.study) .original { aspect-ratio:4/5; }
+.study-layers,.study-annotations,.study-piece { position:absolute; inset:0; pointer-events:none; }
+.study-layers { opacity:0; transition:opacity 65ms linear 365ms; }
+.study-layers.apart { opacity:1; transition-delay:0s; }
+.study-piece { background-image:var(--texture); background-size:var(--strip-width) 100%; background-repeat:no-repeat; transform:translate(0,0); transition:transform 420ms cubic-bezier(.22,.74,.24,1); }
+.study-layers.apart .study-piece { transform:translate(var(--dx),var(--dy)); }
+.study-annotations { opacity:0; transition:opacity 140ms ease; }
+.study.unfolded .study-annotations { opacity:1; transition-delay:75ms; }
+.study-annotations svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.study-annotations path { fill:none; stroke:#3a2326; stroke-opacity:.70; stroke-width:1px; vector-effect:non-scaling-stroke; }
+.study-annotations circle { fill:#fff9ed; stroke:#452936; stroke-width:.9px; vector-effect:non-scaling-stroke; }
+.study-label { position:absolute; transform:translateY(-50%); background:#fffaf0f5; color:#39282b; border-radius:2px; padding:.22em .42em .25em; font:500 clamp(11px,.83vw,13px)/1.22 var(--sans); white-space:nowrap; }
+.study-label.left { left:3.2%; }
+.study-label.right { right:3.2%; }
+.study-plus { position:absolute; bottom:7px; left:7px; width:23px; height:23px; background:#fffaf1e8; border:1px solid #6b4d593b; border-radius:50%; pointer-events:none; }
+.study-plus::before,.study-plus::after { content:''; position:absolute; left:50%; top:50%; width:8px; height:1px; background:#563448; transform:translate(-50%,-50%); }
+.study-plus::after { transform:translate(-50%,-50%) rotate(90deg); transition:transform .2s ease; }
+.study.unfolded .study-plus::after { transform:translate(-50%,-50%); }
+.magnifying .study { pointer-events:none; }
+.magnifying .study-plus,.magnifying .study-layers { visibility:hidden; }
+@media (prefers-reduced-motion:reduce) {
+  .study-layers { display:none; }
+  .study.unfolded .study-annotations { transition-delay:0s; }
+}

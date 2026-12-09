@@ -77,11 +77,13 @@ function setupLoupe(file) {
     lens.style.backgroundPosition=(radius-(x+(pw-rect.width)/2)*z)+'px '+(radius-(y+(ph-rect.height)/2)*z)+'px';
   }
   function setOpen(open) {
+    if (open) closeIngredientStudy();
     lens.hidden=!open;
     toggle.setAttribute('aria-pressed',String(open));
     toggle.setAttribute('aria-label',open?'Zavřít lupu':'Zvětšit detail fotografie');
     toggle.title=open?'Zavřít lupu':'Zvětšit detail';
     surface.classList.toggle('magnifying',open);
+    surface.querySelector('.study').tabIndex = open ? -1 : 0;
     lens.style.backgroundImage='url("images/'+file+'")';
     paint();
   }
@@ -119,6 +121,7 @@ function setBookPicture(id) {
   $('#book-photo figcaption').textContent=r.name;
 }
 function openSheet(id, content, wide=false) {
+  closeIngredientStudy();
   const already=dialog.open;
   const previous = already && activeSheet===id ? Object.entries(document.activeElement?.dataset || {})[0] : null;
   activeSheet=id;
@@ -190,18 +193,24 @@ function pairedPhotos(p, placement) {
   const members=p.includes.length ? p.includes : [p.id];
   const art=members.map(id=>photo(plates[id][0],plates[id][1],'',placement==='hero')).join('');
   const original=photo(p.photo,'Původní fotografie balení '+p.name,'',placement==='hero');
-  const label=p.includes.length?'Příchutě v sadě':'Suroviny';
+  const isSet = members.length > 1;
+  const isCard = placement === 'card';
+  const ingredient = isSet ? art : ingredientPlate(p.id, placement, art);
+  const pack = isCard ? productBtn(p.id, original, 'pack-link') : original;
+  const label=isSet?'Příchutě v sadě':'Prozkoumat suroviny';
   const jar=p.includes.length?'Původní balení':'Původní sklenička';
   const captions=placement!=='card';
   return `<span class="diptych" data-pair="${p.id}">
-    <span class="diptych-side"><span class="plate-image${members.length>1?' trio':''}" ${placement==='hero'?'id="specimen-photo"':''}>${art}</span>${captions?`<span class="diptych-caption">${label}</span>`:''}</span>
-    <span class="diptych-side"><span class="plate-image original">${original}</span>${captions?`<span class="diptych-caption">${jar}</span>`:''}</span>
+    <span class="diptych-side"><span class="plate-image${isSet?' trio':''}" ${placement==='hero'?'id="specimen-photo"':''}>${isSet && isCard ? productBtn(p.id, ingredient, 'trio-link') : ingredient}</span>${captions?`<span class="diptych-caption">${label}</span>`:''}</span>
+    <span class="diptych-side"><span class="plate-image original">${pack}</span>${captions?`<span class="diptych-caption">${jar}</span>`:''}</span>
   </span>`;
 }
 
 function showSpread(index) {
+  closeIngredientStudy();
   spreadIndex=(index+flavours.length)%flavours.length;
   const p=flavours[spreadIndex];
+  if (!reducedIngredientMotion.matches) loadStudyTexture(p.id);
   const parts=p.name.split(' & ');
   const title=parts.length===2 ? `${parts[0]} <em>&amp; ${parts[1]}.</em>` : `<em>${p.name}.</em>`;
   $('#spread-description').innerHTML=`<h1>${title}</h1><p class="intro">${plates[p.id][2]}</p>${productBtn(p.id,'Objevit skleničku','quiet-action')}`;
@@ -213,12 +222,13 @@ function showSpread(index) {
 
 function atlasCard(p) {
   return `<article class="atlas-card">
-    <button class="card-pair" data-product="${p.id}" aria-label="Prohlédnout ${p.name}">${pairedPhotos(p,'card')}</button>
+    <div class="card-pair">${pairedPhotos(p,'card')}</div>
     <div class="product-meta"><div><button class="product-name" data-product="${p.id}">${p.name}</button><small>${p.size} · ${p.price} Kč</small></div>
     <button type="button" class="quick" data-add="${p.id}" aria-label="Přidat ${p.name} do košíku">+</button></div>
   </article>`;
 }
 function renderCatalog() {
+  closeIngredientStudy();
   const selected=products.filter(p=>filter==='Vše'||p.kind===filter);
   const filters=['Vše','Sladké','Slané','Dárky'].map(k=>`<button data-filter="${k}" aria-pressed="${filter===k}">${k}</button>`).join('');
   $('#kolekce').innerHTML=`<div class="section-top"><h2 id="catalog-title">Skleničky</h2><div class="filters" role="group" aria-label="Kategorie">${filters}</div></div>
