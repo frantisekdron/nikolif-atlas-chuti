@@ -197,11 +197,13 @@ function pairedPhotos(p, placement) {
   const isCard = placement === 'card';
   const ingredient = isSet ? art : ingredientPlate(p.id, placement, art);
   const pack = isCard ? productBtn(p.id, original, 'pack-link') : original;
-  const label=isSet?'Příchutě v sadě':'Prozkoumat suroviny';
+  const caption = isSet
+    ? '<span class="diptych-caption">Příchutě v sadě</span>'
+    : `<button type="button" class="diptych-caption study-caption" aria-expanded="false" aria-controls="ingredients-${placement}-${p.id}-notes">Prozkoumat suroviny</button>`;
   const jar=p.includes.length?'Původní balení':'Původní sklenička';
   const captions=placement!=='card';
   return `<span class="diptych" data-pair="${p.id}">
-    <span class="diptych-side"><span class="plate-image${isSet?' trio':''}" ${placement==='hero'?'id="specimen-photo"':''}>${isSet && isCard ? productBtn(p.id, ingredient, 'trio-link') : ingredient}</span>${captions?`<span class="diptych-caption">${label}</span>`:''}</span>
+    <span class="diptych-side"><span class="plate-image${isSet?' trio':''}" ${placement==='hero'?'id="specimen-photo"':''}>${isSet && isCard ? productBtn(p.id, ingredient, 'trio-link') : ingredient}</span>${captions?caption:''}</span>
     <span class="diptych-side"><span class="plate-image original">${pack}</span>${captions?`<span class="diptych-caption">${jar}</span>`:''}</span>
   </span>`;
 }

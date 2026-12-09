@@ -2,6 +2,7 @@
 
 const reducedIngredientMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let openStudy = null;
+let studyPinned = false;
 
 function ingredientPlate(id, placement, image) {
   const { marks } = ingredientStudies[id];
@@ -14,7 +15,7 @@ function ingredientPlate(id, placement, image) {
   const labels = marks.map(({ name, side, height }) =>
     '<span class="study-label ' + side + '" style="top:' + height + '%">' + name + '</span>').join('');
   return `<button type="button" class="study" data-study="${id}" aria-label="Prozkoumat suroviny · ${byId[id].name}" aria-pressed="false" aria-describedby="${description}">
-    ${image}<span class="study-annotations" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${labels}</span>
+    ${image}<span class="study-annotations" id="${description}-notes" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${labels}</span>
     <span class="study-plus" aria-hidden="true"></span></button><span hidden id="${description}">${marks.map(m => m.name).join(', ')}</span>`;
 }
 
@@ -75,36 +76,64 @@ async function ingredientMotion(button, open) {
   layers.classList.add('apart');
 }
 
-function setIngredientStudy(button, open) {
-  if (!button || (open && button.closest('.magnifying'))) return;
-  if (open && openStudy && openStudy !== button) setIngredientStudy(openStudy, false);
-  if (open === (button.getAttribute('aria-pressed') === 'true')) return;
-  button.setAttribute('aria-pressed', String(open));
-  openStudy = open ? button : null;
-  button.classList.toggle('unfolded', open);
-  ingredientMotion(button, open);
+function studyFor(target) {
+  const control = target?.closest?.('.study, .study-caption');
+  if (!control) return null;
+  return control.matches('.study') ? control : control.closest('.diptych-side').querySelector('.study');
+}
+
+function reflectStudy(study, open, pinned) {
+  const caption = study.closest('.diptych-side').querySelector('.study-caption');
+  if (caption) {
+    caption.setAttribute('aria-expanded', String(open));
+    caption.textContent = pinned ? 'Skrýt popisky' : open ? 'Ponechat popisky' : 'Prozkoumat suroviny';
+  }
+  if (open === study.classList.contains('unfolded')) return;
+  study.setAttribute('aria-pressed', String(open));
+  study.classList.toggle('unfolded', open);
+  ingredientMotion(study, open);
 }
 
 function closeIngredientStudy() {
-  setIngredientStudy(openStudy, false);
+  if (openStudy) reflectStudy(openStudy, false, false);
+  openStudy = null;
+  studyPinned = false;
 }
+
+function showIngredientStudy(study, pin) {
+  if (openStudy !== study) closeIngredientStudy();
+  openStudy = study;
+  studyPinned = pin;
+  reflectStudy(study, true, pin);
+}
+
 document.addEventListener('pointerover', event => {
   const study = event.target.closest('.study');
-  if (study && event.pointerType === 'mouse' && !study.contains(event.relatedTarget)) setIngredientStudy(study, true);
+  if (study && event.pointerType === 'mouse' && !studyPinned && !study.closest('.magnifying') && !study.contains(event.relatedTarget)) {
+    showIngredientStudy(study, false);
+  }
 });
 document.addEventListener('pointerout', event => {
-  const study = event.target.closest('.study');
-  if (study && event.pointerType === 'mouse' && !study.contains(event.relatedTarget)) setIngredientStudy(study, false);
+  if (event.pointerType === 'mouse' && !studyPinned && openStudy && studyFor(event.target) === openStudy && studyFor(event.relatedTarget) !== openStudy) {
+    closeIngredientStudy();
+  }
 });
 document.addEventListener('pointerdown', event => {
-  if (openStudy && !openStudy.contains(event.target)) closeIngredientStudy();
+  if (openStudy && studyFor(event.target) !== openStudy) closeIngredientStudy();
 });
 document.addEventListener('click', event => {
-  const study = event.target.closest('.study');
-  if (study) setIngredientStudy(study, study.getAttribute('aria-pressed') !== 'true');
+  const study = studyFor(event.target);
+  if (!study) return;
+  if (openStudy === study && studyPinned) {
+    closeIngredientStudy();
+    return;
+  }
+  const loupe = study.closest('.magnifying')?.querySelector('.lens-switch');
+  if (loupe) loupe.click();
+  showIngredientStudy(study, true);
 });
 document.addEventListener('focusout', event => {
-  if (event.target === openStudy) closeIngredientStudy();
+  if (openStudy && studyFor(event.target) === openStudy && studyFor(event.relatedTarget) !== openStudy) closeIngredientStudy();
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && openStudy?.isConnected) {

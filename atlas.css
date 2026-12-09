@@ -338,6 +338,9 @@ details li+li { margin-top:6px }
 
 /* Annotations sit on the ingredient print, like the key to a botanical plate. */
 .study { display:block; position:relative; isolation:isolate; overflow:hidden; width:100%; aspect-ratio:4/5; cursor:pointer; }
+.study-caption { position:relative; text-align:left; text-decoration:underline; text-underline-offset:3px; }
+.study-caption::after { content:""; position:absolute; inset:-5px 0 -6px; }
+.study-caption:hover,.study-caption:focus-visible { color:var(--accent); }
 .study:focus-visible,.pack-link:focus-visible,.trio-link:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
 .flavour-sheet .plate-image .study img { aspect-ratio:4/5; }
 .flavour-sheet .diptych:has(.study) .original { aspect-ratio:4/5; }
