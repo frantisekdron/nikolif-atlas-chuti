@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf9f6">
+  <meta name="description" content="Obrazový atlas dvanácti příchutí NIKOLIF. Prohlédněte si suroviny vedle původních skleniček, jejich kombinace a recepty.">
+  <title>Atlas chutí · NIKOLIF</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="preload" as="image" href="images/edice-fig.webp">
+  <link rel="stylesheet" href="atlas.css">
+  <script defer src="catalog.js"></script><script defer src="atlas-shop.js"></script>
+</head>
+<body class="atlas" data-home="index.html">
+  <a class="skip" href="#main">Přejít na obsah</a>
+  <header id="head"><div class="navwrap">
+    <a class="brand" href="#main" aria-label="NIKOLIF, úvod">NIKOLIF</a>
+    <nav aria-label="Obchod"><a href="#kolekce" data-nav="Vše">Skleničky</a><a href="#kolekce" data-nav="Dárky">Dárky</a><a href="#recepty">Recepty</a></nav>
+    <div class="nav-end"><button type="button" class="cart-button" data-cart="" aria-label="Otevřít košík"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z M9 9V6a3 3 0 0 1 6 0v3"/></svg><span id="cart-n">0</span></button></div>
+  </div></header>
+  <main id="main">
+    <div class="atlas-spread">
+      <div class="spread-copy"><p class="edition">Atlas chutí</p><div id="spread-description"></div>
+        <div class="spread-turn" role="group" aria-label="Listovat příchutěmi">
+          <button type="button" data-turn="-1" aria-label="Předchozí příchuť">‹</button>
+          <output id="spread-count" aria-live="polite"></output>
+          <button type="button" data-turn="1" aria-label="Další příchuť">›</button>
+        </div>
+      </div>
+      <div id="spread-pair"></div>
+    </div>
+    <section id="kolekce" class="section catalog" aria-labelledby="catalog-title"></section>
+    <section id="recepty" class="section recipes" aria-labelledby="recipe-title"></section>
+  </main>
+  <footer id="foot"></footer>
+  <dialog id="detail" aria-labelledby="dialog-title"><div id="dialog-inner"></div></dialog>
+  <div class="toast" id="status" role="status"></div>
+</body></html>
